@@ -44,7 +44,7 @@ struct UpdatesSection: View {
     private var checkAtLaunch: Binding<Bool> {
         Binding(
             get: { !updateCheckDisabled },
-            set: { updateCheckDisabled = !$0 }
+            set: { checker.setAutomaticChecksEnabled($0) }
         )
     }
 }

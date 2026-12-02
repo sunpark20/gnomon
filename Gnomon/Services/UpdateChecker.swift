@@ -13,6 +13,20 @@ import Foundation
 import Sparkle
 
 @MainActor
+protocol UpdateControlling: AnyObject {
+    var automaticChecksEnabled: Bool { get set }
+    func startUpdater()
+    func checkForUpdates(_ sender: Any?)
+}
+
+extension SPUStandardUpdaterController: UpdateControlling {
+    var automaticChecksEnabled: Bool {
+        get { updater.automaticallyChecksForUpdates }
+        set { updater.automaticallyChecksForUpdates = newValue }
+    }
+}
+
+@MainActor
 public final class UpdateChecker: ObservableObject {
     public static let shared = UpdateChecker()
 
@@ -24,35 +38,26 @@ public final class UpdateChecker: ObservableObject {
     @Published public private(set) var isBusy = false
 
     private let defaults: UserDefaults
-    private var updaterController: SPUStandardUpdaterController?
-    private var defaultsObserver: NSObjectProtocol?
+    private let updaterController: (any UpdateControlling)?
     private var updaterStarted = false
 
-    public init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
-        defaults.register(defaults: [Self.disabledKey: false])
-
+    public convenience init(defaults: UserDefaults = .standard) {
+        var controller: SPUStandardUpdaterController?
         if Self.hasValidUpdaterConfiguration {
-            let controller = SPUStandardUpdaterController(
+            controller = SPUStandardUpdaterController(
                 startingUpdater: false,
                 updaterDelegate: nil,
                 userDriverDelegate: nil
             )
-            controller.updater.updateCheckInterval = Self.scheduledCheckInterval
-            controller.updater.automaticallyChecksForUpdates = !defaults.bool(forKey: Self.disabledKey)
-            updaterController = controller
+            controller?.updater.updateCheckInterval = Self.scheduledCheckInterval
         }
+        self.init(defaults: defaults, updaterController: controller)
+    }
 
-        defaultsObserver = NotificationCenter.default.addObserver(
-            forName: UserDefaults.didChangeNotification,
-            object: defaults,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                setAutomaticChecksEnabled(!self.defaults.bool(forKey: Self.disabledKey))
-            }
-        }
+    init(defaults: UserDefaults, updaterController: (any UpdateControlling)?) {
+        self.defaults = defaults
+        self.updaterController = updaterController
+        defaults.register(defaults: [Self.disabledKey: false])
     }
 
     private static var hasValidUpdaterConfiguration: Bool {
@@ -77,10 +82,7 @@ public final class UpdateChecker: ObservableObject {
     /// Starts Sparkle's scheduled checks. Sparkle handles the daily interval;
     /// this does not force an immediate update check on every launch.
     public func checkOnLaunch() async {
-        guard let updaterController else { return }
-        updaterController.updater.automaticallyChecksForUpdates = !defaults.bool(forKey: Self.disabledKey)
-        updaterController.startUpdater()
-        updaterStarted = true
+        startUpdaterIfNeeded()
     }
 
     /// Opens Sparkle's native update checker and installation flow.
@@ -97,14 +99,23 @@ public final class UpdateChecker: ObservableObject {
         updaterController.checkForUpdates(nil)
     }
 
-    private func setAutomaticChecksEnabled(_ enabled: Bool) {
-        updaterController?.updater.automaticallyChecksForUpdates = enabled
+    func setAutomaticChecksEnabled(_ enabled: Bool) {
+        if defaults.bool(forKey: Self.disabledKey) == enabled {
+            defaults.set(!enabled, forKey: Self.disabledKey)
+        }
+        applyAutomaticChecks(enabled)
+    }
+
+    private func applyAutomaticChecks(_ enabled: Bool) {
+        guard let updaterController, updaterController.automaticChecksEnabled != enabled else { return }
+        updaterController.automaticChecksEnabled = enabled
     }
 
     private func startUpdaterIfNeeded() {
-        guard !updaterStarted else { return }
-        updaterController?.startUpdater()
-        updaterStarted = updaterController != nil
+        guard let updaterController, !updaterStarted else { return }
+        applyAutomaticChecks(!defaults.bool(forKey: Self.disabledKey))
+        updaterController.startUpdater()
+        updaterStarted = true
     }
 
     // MARK: - Version comparison
