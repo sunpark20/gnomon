@@ -135,11 +135,11 @@ private struct CalibrationTip: View {
                 .foregroundStyle(Theme.gold)
                 .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Calibration — Dark Floor Lux")
+                Text("Calibration")
                     .font(.subheadline)
                     .fontWeight(.semibold)
                     .foregroundStyle(Theme.gold)
-                Text(BrightnessCurve.darkFloorCalibrationTip)
+                Text(BrightnessCurve.calibrationTip)
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

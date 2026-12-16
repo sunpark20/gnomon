@@ -12,9 +12,13 @@ private enum AutoLoopFakeError: Error {
 
 private let autoLoopTestMonitor = MonitorID(slot: 1, displayName: "Test Display", uuid: "123")
 
+/// UserDefaults suite shared by tests that need saved preferences.
+let gnomonTestDefaultsSuite = "com.sunguk.gnomon.tests.defaults"
+
 actor AutoLoopFakeState {
     nonisolated let monitor = autoLoopTestMonitor
-    var lux: Double = 44
+    /// The default curve maps 88 lx to 50%.
+    var lux: Double = 88
     var luxReads = 0
     var pendingLux: CheckedContinuation<Double, Never>?
     var shouldHoldLux = false
@@ -124,9 +128,23 @@ actor AutoLoopFakeState {
 
 @MainActor
 final class AutoLoopControllerTests: XCTestCase {
+    /// Keeps tests away from the installed app's saved range and calibration.
+    /// One fixed suite, cleared before and after each test, so runs don't pile up plist files.
+    func makeIsolatedDefaults() -> UserDefaults {
+        let name = gnomonTestDefaultsSuite
+        UserDefaults().removePersistentDomain(forName: name)
+        addTeardownBlock { UserDefaults().removePersistentDomain(forName: name) }
+        guard let defaults = UserDefaults(suiteName: name) else {
+            XCTFail("Could not create test defaults")
+            return .standard
+        }
+        return defaults
+    }
+
     func makeController(
         state: AutoLoopFakeState = AutoLoopFakeState(),
-        hasOnlineExternalDisplay: @escaping @Sendable () -> Bool = { true }
+        hasOnlineExternalDisplay: @escaping @Sendable () -> Bool = { true },
+        defaults: UserDefaults? = nil
     ) -> AutoLoopController {
         let controller = AutoLoopController(dependencies: AutoLoopDependencies(
             currentLux: {
@@ -154,7 +172,7 @@ final class AutoLoopControllerTests: XCTestCase {
             appendLog: { entry in
                 await state.appendLog(entry)
             }
-        ))
+        ), defaults: defaults ?? makeIsolatedDefaults())
         controller.brightnessVerificationDelay = .zero
         return controller
     }

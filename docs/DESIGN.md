@@ -8,5 +8,9 @@
 
 설정의 Startup & Updates에 로그인 실행과 시작 시 업데이트 확인을 같은 크기의 토글로 배치한다. 시스템 승인이 필요할 때만 로그인 항목으로 이동하는 버튼을 보인다.
 
+## 밝기 보정
+
+2026-12-16부터 Auto가 꺼지면 Brightness 카드 위쪽, Sync Now 자리에 Auto paused 문구와 Remember 버튼을 둔다. 버튼은 Theme.gold 강조 스타일이고 현재 밝기와 조도를 함께 적는다. 설정 Brightness Range 아래 Calibration 그래프는 곡선을 textSecondary, 저장한 기준점을 gold, 현재 위치를 textPrimary로 그린다.
+
 design-check-allow: Gnomon/Views/Theme.swift
 메뉴 막대 활성 아이콘은 Theme.activeMenuIcon을 사용한다.

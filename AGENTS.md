@@ -17,6 +17,8 @@ xcodebuild -project Gnomon.xcodeproj -scheme Gnomon -configuration Debug -quiet 
 ./Scripts/gate.sh --skip-tests   # swiftlint(strict, force unwrap 금지) + swiftformat + build
 ```
 
+Debug 빌드는 `Gnomon Test`(`com.sunguk.gnomon.Gnomon.test`, 노란 TEST 아이콘 `AppIconTest`)로 만들어져 배포판과 이름·아이콘·번들 ID·설정이 분리된다. 로컬 테스트 앱은 DerivedData의 Debug 빌드 하나만 둔다. 둘 다 같은 모니터에 DDC를 쓰므로 Test를 실행할 때는 배포판을 종료한다.
+
 설치된 Gnomon이 실행 중이면 단일 인스턴스 검사 때문에 테스트가 실패한다. 앱을 끄거나 `PRODUCT_BUNDLE_IDENTIFIER=com.sunguk.gnomon.GnomonTestHost`를 붙인다.
 
 ## 릴리스

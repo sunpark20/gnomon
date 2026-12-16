@@ -68,6 +68,7 @@ public final class AutoLoopController {
     // MARK: - Dependencies
 
     private let dependencies: AutoLoopDependencies
+    private let defaults: UserDefaults
 
     // MARK: - Private state
 
@@ -127,10 +128,12 @@ public final class AutoLoopController {
         logger: CSVLogger = CSVLogger()
     ) {
         dependencies = .live(luxReader: luxReader, ddcClient: ddcClient, logger: logger)
+        defaults = .standard
     }
 
-    init(dependencies: AutoLoopDependencies) {
+    init(dependencies: AutoLoopDependencies, defaults: UserDefaults = .standard) {
         self.dependencies = dependencies
+        self.defaults = defaults
     }
 
     // MARK: - Lifecycle
@@ -194,31 +197,21 @@ public final class AutoLoopController {
     /// applies them to the controller. Called on every launch so the user's
     /// saved interval / range actually takes effect without opening Settings.
     private func loadPersistedPreferences() {
-        let defaults = UserDefaults.standard
-
         if defaults.object(forKey: "syncIntervalSeconds") != nil {
             let stored = defaults.double(forKey: "syncIntervalSeconds")
             if stored > 0 { syncInterval = stored }
         }
 
-        let storedMin = defaults.object(forKey: "brightnessMin") as? Int
-        let storedMax = defaults.object(forKey: "brightnessMax") as? Int
-        let storedFloor = defaults.object(forKey: "darkFloorLux") as? Double
-        if let minValue = storedMin, let maxValue = storedMax, minValue < maxValue {
-            parameters = BrightnessCurve.Parameters(
-                minBrightness: minValue,
-                maxBrightness: maxValue,
-                luxCeiling: parameters.luxCeiling,
-                darkFloorLux: storedFloor ?? parameters.darkFloorLux
-            )
-        } else if let floor = storedFloor {
-            parameters = BrightnessCurve.Parameters(
-                minBrightness: parameters.minBrightness,
-                maxBrightness: parameters.maxBrightness,
-                luxCeiling: parameters.luxCeiling,
-                darkFloorLux: floor
-            )
+        if let minValue = defaults.object(forKey: "brightnessMin") as? Int,
+           let maxValue = defaults.object(forKey: "brightnessMax") as? Int,
+           minValue < maxValue
+        {
+            parameters.minBrightness = minValue
+            parameters.maxBrightness = maxValue
         }
+        parameters.darkLux = CalibrationStore.darkLux(in: defaults)
+        parameters.anchors = CalibrationStore.load(from: defaults)
+        defaults.removeObject(forKey: CalibrationStore.legacyDarkFloorKey)
     }
 
     private func pickMonitor(from monitors: [MonitorID]) -> MonitorID? {
@@ -574,6 +567,46 @@ public final class AutoLoopController {
             bMax: parameters.maxBrightness
         )
         try? await dependencies.appendLog(entry)
+    }
+
+    // MARK: - Calibration
+
+    /// True when there is a live light reading to attach a calibration point to.
+    public var canRememberCalibration: Bool {
+        currentLux > 0 && !sensorStuck
+    }
+
+    /// Saves "this brightness is right in the current light" and resumes Auto.
+    /// The curve then passes through this point, so resuming does not jump.
+    public func rememberCalibration() {
+        guard canRememberCalibration else { return }
+        let anchor = CalibrationAnchor(lux: currentLux, brightness: lastSentBrightness ?? targetBrightness)
+        setCalibrationAnchors(BrightnessCurve.inserting(anchor, into: parameters.anchors))
+        targetBrightness = BrightnessCurve.target(lux: currentLux, parameters: parameters)
+        autoEnabled = true
+    }
+
+    public func removeCalibrationAnchor(_ anchor: CalibrationAnchor) {
+        setCalibrationAnchors(parameters.anchors.filter { $0 != anchor })
+        applyChangedCurve()
+    }
+
+    public func resetCalibration() {
+        setCalibrationAnchors([])
+        applyChangedCurve()
+    }
+
+    private func setCalibrationAnchors(_ anchors: [CalibrationAnchor]) {
+        parameters.anchors = anchors
+        CalibrationStore.save(anchors, to: defaults)
+    }
+
+    /// Recomputes the target from the smoothed lux and writes it right away,
+    /// so a calibration edit in Settings shows on the monitor without waiting.
+    private func applyChangedCurve() {
+        guard autoEnabled, ema.value != nil else { return }
+        targetBrightness = BrightnessCurve.target(lux: emaLux, parameters: parameters)
+        applyNow()
     }
 
     // MARK: - User interactions (Phase 4)

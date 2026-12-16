@@ -4,7 +4,7 @@
 //
 //  Preferences sheet. Sections:
 //    • Hotkeys — double-click any row to rebind.
-//    • Brightness Range — Min/Max numeric fields, Reset.
+//    • Brightness Range — Min/Max numeric fields, Reset, calibration curve.
 //    • Sync Options — free-text interval (seconds), active monitor.
 //    • Bug Report — opens the public GitHub form.
 //    • About — version + description.
@@ -23,19 +23,16 @@ struct SettingsWindow: View {
     @Environment(\.dismissWindow) private var dismissWindow
     @AppStorage("brightnessMin") private var brightnessMin = 0
     @AppStorage("brightnessMax") private var brightnessMax = 100
-    @AppStorage("darkFloorLux") private var darkFloorLux: Double = 15
     @AppStorage("syncIntervalSeconds") private var syncIntervalSeconds: Double = 30
     @State private var recorderBindings: [HotkeyAction: KeyBinding] = HotkeyBindingStore.load()
     @State private var recordingAction: HotkeyAction?
     @State private var intervalText = "30"
     @State private var minText = "0"
     @State private var maxText = "100"
-    @State private var darkFloorText = "15"
     @State private var reportStatus: String?
     @FocusState private var intervalFocused: Bool
     @FocusState private var minFocused: Bool
     @FocusState private var maxFocused: Bool
-    @FocusState private var darkFloorFocused: Bool
 
     private static let reportTarget = ReportTarget(
         appID: "gnomon",
@@ -66,13 +63,6 @@ struct SettingsWindow: View {
             maxText = String(newValue)
             pushParameters()
         }
-        .onChange(of: darkFloorLux) { _, newValue in
-            darkFloorText = Self.formatInterval(newValue)
-            pushParameters()
-        }
-        .onChange(of: darkFloorFocused) { _, isFocused in
-            if !isFocused { commitDarkFloorText() }
-        }
         .onChange(of: syncIntervalSeconds) { _, newValue in
             controller.syncInterval = newValue
             intervalText = Self.formatInterval(newValue)
@@ -95,13 +85,11 @@ struct SettingsWindow: View {
             intervalText = Self.formatInterval(syncIntervalSeconds)
             minText = String(brightnessMin)
             maxText = String(brightnessMax)
-            darkFloorText = Self.formatInterval(darkFloorLux)
         }
         .onDisappear {
             commitIntervalText()
             commitMinText()
             commitMaxText()
-            commitDarkFloorText()
         }
     }
 
@@ -170,10 +158,6 @@ struct SettingsWindow: View {
         }
     }
 
-    private var darkFloorIsPending: Bool {
-        darkFloorText.trimmingCharacters(in: .whitespaces) != Self.formatInterval(darkFloorLux)
-    }
-
     private var brightnessRangeSection: some View {
         SettingsSection(title: "Brightness Range", iconName: "sun.max") {
             HStack(alignment: .top) {
@@ -195,40 +179,44 @@ struct SettingsWindow: View {
                 Button("Reset") {
                     brightnessMin = 0
                     brightnessMax = 100
-                    darkFloorLux = 15
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(Theme.gold)
             }
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Calibration — Dark Floor Lux").font(.caption).foregroundStyle(Theme.textSecondary)
-                        HStack(spacing: 4) {
-                            TextField("15", text: $darkFloorText)
-                                .textFieldStyle(.roundedBorder)
-                                .frame(width: 70)
-                                .focused($darkFloorFocused)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .stroke(darkFloorIsPending ? Theme.gold : Color.clear, lineWidth: 2)
-                                        .animation(.easeInOut(duration: 0.15), value: darkFloorIsPending)
-                                )
-                                .onSubmit { commitDarkFloorText() }
-                                .onKeyPress(.escape) { darkFloorFocused = false
-                                    return .handled
-                                }
-                            Text("lx")
-                                .font(.caption)
-                                .foregroundStyle(Theme.textSecondary)
-                            pendingHint(isPending: darkFloorIsPending)
-                        }
-                    }
-                    Spacer()
+            calibrationBlock
+        }
+    }
+
+    /// Curve preview plus the points saved with the Remember button.
+    private var calibrationBlock: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Calibration").font(.caption).foregroundStyle(Theme.textSecondary)
+                Spacer()
+                if !controller.parameters.anchors.isEmpty {
+                    Button("Reset Calibration") { controller.resetCalibration() }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(Theme.gold)
                 }
-                Text(BrightnessCurve.darkFloorCalibrationTip)
-                    .font(.caption2)
-                    .foregroundStyle(Theme.textSecondary)
+            }
+            CalibrationChart(parameters: controller.parameters, currentLux: controller.currentLux)
+                .frame(height: 160)
+            ForEach(controller.parameters.anchors, id: \.self) { anchor in
+                HStack(spacing: 6) {
+                    Image(systemName: "pin.fill")
+                        .foregroundStyle(Theme.gold)
+                    Text("\(Int(anchor.lux.rounded())) lx → \(anchor.brightness)%")
+                        .foregroundStyle(Theme.textPrimary)
+                        .monospacedDigit()
+                    Spacer()
+                    Button(action: { controller.removeCalibrationAnchor(anchor) }, label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(Theme.gold)
+                    })
+                    .buttonStyle(.plain)
+                    .help("Remove this point")
+                }
+                .font(.caption)
             }
         }
     }
@@ -427,25 +415,12 @@ struct SettingsWindow: View {
         maxText = String(brightnessMax)
     }
 
-    private func commitDarkFloorText() {
-        let trimmed = darkFloorText.trimmingCharacters(in: .whitespaces)
-        if let value = Double(trimmed), value >= 0 {
-            darkFloorLux = value
-            darkFloorText = Self.formatInterval(value)
-        } else {
-            darkFloorText = Self.formatInterval(darkFloorLux)
-        }
-    }
-
     private func pushParameters() {
         let clampedMin = max(0, min(brightnessMin, brightnessMax - 1))
         let clampedMax = max(clampedMin + 1, min(brightnessMax, 100))
-        controller.parameters = BrightnessCurve.Parameters(
-            minBrightness: clampedMin,
-            maxBrightness: clampedMax,
-            luxCeiling: controller.parameters.luxCeiling,
-            darkFloorLux: darkFloorLux
-        )
+        // Mutate in place so calibration anchors survive a Min/Max change.
+        controller.parameters.minBrightness = clampedMin
+        controller.parameters.maxBrightness = clampedMax
     }
 
     private func openLogsFolder() {

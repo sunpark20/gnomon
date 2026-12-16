@@ -34,7 +34,7 @@ extension AutoLoopControllerTests {
         XCTAssertNil(controller.nextSyncAt)
         let held = await state.writes
         XCTAssertTrue(held.isEmpty)
-        await state.setLux(44)
+        await state.setLux(88)
         try await waitUntil { controller.nextSyncAt != nil }
         XCTAssertFalse(controller.sensorStuck)
         let resumed = await state.writes
@@ -49,7 +49,7 @@ extension AutoLoopControllerTests {
         await controller.start()
         defer { controller.stop() }
         controller.setWindowVisible(true)
-        try await waitUntil { controller.currentLux == 44 }
+        try await waitUntil { controller.currentLux == 88 }
         await state.setLux(0)
         try await waitUntil { controller.sensorStuck }
         controller.setWindowVisible(false)
@@ -170,7 +170,7 @@ extension AutoLoopControllerTests {
         let resumedWrites = await state.writes
         XCTAssertEqual(resumedReads, 2)
         XCTAssertEqual(resumedWrites.count, 1)
-        XCTAssertEqual(controller.currentLux, 44)
+        XCTAssertEqual(controller.currentLux, 88)
     }
 
     func testPauseSleepAndRepeatedStartDoNotCreateExtraWork() async throws {

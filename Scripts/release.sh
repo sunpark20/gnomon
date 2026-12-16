@@ -182,6 +182,10 @@ python3 scripts/create_appcast.py \
 "$SIGN_UPDATE" --account "$SPARKLE_ACCOUNT" --verify "$APPCAST_PATH"
 python3 -c 'import sys, xml.etree.ElementTree as ET; ET.parse(sys.argv[1])' "$APPCAST_PATH"
 
+# The exported app is only needed for the DMG and feed. Remove it so the Mac keeps
+# just /Applications/Gnomon.app (release) and Gnomon Dev (Debug build).
+rm -rf "$APP_PATH"
+
 # ── GitHub Release ─────────────────────────────────────────────────
 RELEASE_COMMIT="$(git rev-parse HEAD)"
 if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then

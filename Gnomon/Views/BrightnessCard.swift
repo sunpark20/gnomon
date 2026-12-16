@@ -22,6 +22,8 @@ struct BrightnessCard: View {
             header
             if controller.autoEnabled {
                 syncControls
+            } else {
+                manualControls
             }
             valueRow
             slider
@@ -106,12 +108,6 @@ struct BrightnessCard: View {
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.leading, 6)
             }
-            if !controller.autoEnabled {
-                Text("Auto paused — tap toggle to resume")
-                    .font(.caption)
-                    .foregroundStyle(Theme.gold.opacity(0.8))
-                    .padding(.leading, 6)
-            }
         }
     }
 
@@ -157,6 +153,32 @@ struct BrightnessCard: View {
                         .monospacedDigit()
                 }
             }
+        }
+    }
+
+    /// Shown while Auto is off: save the hand-tuned brightness as a calibration point.
+    private var manualControls: some View {
+        HStack(spacing: 12) {
+            Text("Auto paused")
+                .font(.caption)
+                .foregroundStyle(Theme.gold.opacity(0.8))
+            Spacer()
+            Button(action: controller.rememberCalibration) {
+                Label(
+                    "Remember \(current)% at \(Int(controller.currentLux.rounded())) lx",
+                    systemImage: "pin.fill"
+                )
+                .labelStyle(.titleAndIcon)
+                .monospacedDigit()
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Theme.gold)
+            .disabled(!controller.canRememberCalibration)
+            .help(
+                controller.canRememberCalibration
+                    ? "Auto keeps this brightness in this light, then turns back on."
+                    : "No light reading yet."
+            )
         }
     }
 

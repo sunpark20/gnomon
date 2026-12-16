@@ -35,6 +35,7 @@ public final class GnomonAppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        CalibrationStore.settleDarkLux(in: .standard)
         LaunchAtLogin.registerIfNeeded()
         if UserDefaults.standard.double(forKey: "onboardingCompletedAt") > 0 {
             startControls()
