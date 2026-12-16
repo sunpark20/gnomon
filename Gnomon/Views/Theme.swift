@@ -8,6 +8,7 @@
 import SwiftUI
 
 enum Theme {
+    static let activeMenuIcon = NSColor(red: 0.96, green: 0.60, blue: 0.10, alpha: 1)
     static let background = Color(red: 245 / 255, green: 239 / 255, blue: 224 / 255)
     static let cardBackground = Color.white.opacity(0.6)
     static let gold = Color(red: 156 / 255, green: 128 / 255, blue: 67 / 255)

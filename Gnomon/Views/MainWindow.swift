@@ -37,6 +37,8 @@ struct MainWindow: View {
         .background(Theme.background)
         .frame(minWidth: 960)
         .background(WindowVisibilityReader(isVisible: $isWindowVisible))
+        .onChange(of: isWindowVisible, initial: true) { _, visible in controller.setWindowVisible(visible) }
+        .onDisappear { controller.setWindowVisible(false) }
         .environment(\.controlActiveState, .active)
     }
 
@@ -65,9 +67,17 @@ private struct SensorColumn: View {
     var body: some View {
         AmbientSensorCard(
             lux: isWindowVisible ? controller.currentLux : 0,
-            monitorConnected: controller.monitorConnected
+            monitorConnected: controller.monitorConnected,
+            sensorStuck: controller.sensorStuck
         ) {
-            RotatingSensorMessage(controller: controller, isWindowVisible: isWindowVisible)
+            if controller.sensorStuck {
+                Text("Waiting for light. Brightness stays unchanged.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+                    .multilineTextAlignment(.center)
+            } else {
+                RotatingSensorMessage(controller: controller, isWindowVisible: isWindowVisible)
+            }
         }
     }
 }

@@ -13,7 +13,8 @@ struct UpdatesSection: View {
     @AppStorage(UpdateChecker.disabledKey) private var updateCheckDisabled = false
 
     var body: some View {
-        SettingsSection(title: "Updates", iconName: "arrow.down.circle") {
+        SettingsSection(title: "Startup & Updates", iconName: "arrow.down.circle") {
+            LaunchAtLoginToggle()
             Toggle("Check for updates at launch", isOn: checkAtLaunch)
                 .font(.caption)
             Text("Updates are downloaded from the public GitHub releases of Gnomon.")

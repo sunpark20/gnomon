@@ -43,6 +43,10 @@ actor AutoLoopFakeState {
         return lux
     }
 
+    func setLux(_ value: Double) {
+        lux = value
+    }
+
     func holdNextLux() {
         shouldHoldLux = true
     }

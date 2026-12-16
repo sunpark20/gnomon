@@ -3,13 +3,78 @@ import XCTest
 @testable import Gnomon
 
 extension AutoLoopControllerTests {
+    func testStartupAtZeroPreservesHardwareBrightness() async throws {
+        let state = AutoLoopFakeState(brightness: 77)
+        await state.setLux(0)
+        let controller = makeController(state: state)
+        controller.sampleInterval = 0.04
+        await controller.start()
+        defer { controller.stop() }
+        try await waitUntil { controller.sensorStuck }
+        XCTAssertEqual(controller.lastSentBrightness, 77)
+        let writes = await state.writes
+        XCTAssertTrue(writes.isEmpty)
+        controller.userSetBrightness(60)
+        try await waitUntil { await state.writes == [60] }
+    }
+
+    func testZeroHoldsBrightnessUntilPositiveSample() async throws {
+        let state = AutoLoopFakeState()
+        let controller = makeController(state: state)
+        controller.sampleInterval = 0.08
+        await controller.start()
+        defer { controller.stop() }
+        try await waitUntil { controller.nextSyncAt != nil }
+        await state.clearWrites()
+        await state.setLux(0)
+        try await waitUntil { controller.currentLux == 0 }
+        XCTAssertFalse(controller.sensorStuck)
+        controller.applyNow()
+        try await waitUntil { controller.sensorStuck }
+        XCTAssertNil(controller.nextSyncAt)
+        let held = await state.writes
+        XCTAssertTrue(held.isEmpty)
+        await state.setLux(44)
+        try await waitUntil { controller.nextSyncAt != nil }
+        XCTAssertFalse(controller.sensorStuck)
+        let resumed = await state.writes
+        XCTAssertEqual(resumed, [50])
+    }
+
+    func testVisibleManualPreviewStopsWhenHiddenAndResumesAuto() async throws {
+        let state = AutoLoopFakeState()
+        let controller = makeController(state: state)
+        controller.autoEnabled = false
+        controller.sampleInterval = 0.04
+        await controller.start()
+        defer { controller.stop() }
+        controller.setWindowVisible(true)
+        try await waitUntil { controller.currentLux == 44 }
+        await state.setLux(0)
+        try await waitUntil { controller.sensorStuck }
+        controller.setWindowVisible(false)
+        let reads = await state.luxReads
+        try await Task.sleep(for: .milliseconds(180))
+        let hiddenReads = await state.luxReads
+        XCTAssertEqual(hiddenReads, reads)
+        let writes = await state.writes
+        XCTAssertTrue(writes.isEmpty)
+        controller.setWindowVisible(true)
+        controller.resumeAuto()
+        await state.setLux(0.5)
+        try await waitUntil { controller.nextSyncAt != nil }
+        XCTAssertEqual(controller.emaLux, 0.5)
+        XCTAssertFalse(controller.sensorStuck)
+    }
+
     func testRegularSyncRecoversAfterDDCReadFailuresWithoutDisplayEvent() async throws {
         let state = AutoLoopFakeState()
         let controller = makeController(state: state)
-        controller.syncInterval = 0.08
         controller.disconnectedRetryInterval = .milliseconds(80)
         await controller.start()
         defer { controller.stop() }
+        // Override persisted preferences before the first sample schedules regular sync.
+        controller.syncInterval = 0.08
         try await waitUntil { controller.nextSyncAt != nil }
 
         await state.failNextBrightnessReads(4)

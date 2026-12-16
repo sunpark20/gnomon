@@ -9,6 +9,19 @@ import XCTest
 @testable import Gnomon
 
 final class LuxReaderTests: XCTestCase {
+    func testFallbackOnlyForMissingOrZeroLux() throws {
+        func unexpectedFallback() -> Double? {
+            XCTFail("A valid reading should skip HID")
+            return nil
+        }
+        XCTAssertEqual(try LuxReader.resolve(primary: { 0.5 }, fallback: unexpectedFallback), 0.5)
+        XCTAssertEqual(try LuxReader.resolve(primary: { 0 }, fallback: { 42 }), 42)
+        XCTAssertEqual(try LuxReader.resolve(primary: { 0 }, fallback: { .nan }), 0)
+        let missing = { () throws -> Double in throw LuxReader.ReadError.propertyNotFound }
+        XCTAssertEqual(try LuxReader.resolve(primary: missing, fallback: { 1 }), 1)
+        XCTAssertThrowsError(try LuxReader.resolve(primary: missing, fallback: { nil }))
+    }
+
     func testFixedPointLuxIncludesDarkReadings() throws {
         XCTAssertEqual(try LuxReader.decodeLux(NSNumber(value: 0)), 0)
         XCTAssertEqual(try LuxReader.decodeLux(NSNumber(value: 32768)), 0.5)

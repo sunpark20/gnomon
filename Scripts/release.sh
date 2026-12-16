@@ -201,7 +201,7 @@ echo -e "\n${YELLOW}▶ Creating draft GitHub release${NC}"
 gh release create "$TAG" "$DMG_PATH" \
     --repo "$GITHUB_REPO" \
     --title "Gnomon v${VERSION}" \
-    --generate-notes \
+    --notes-file RELEASE_NOTES.md \
     --draft
 
 RELEASE_ID="$(gh api "repos/${GITHUB_REPO}/releases?per_page=100" \

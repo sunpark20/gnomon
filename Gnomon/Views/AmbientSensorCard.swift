@@ -13,6 +13,7 @@ import SwiftUI
 struct AmbientSensorCard<Message: View>: View {
     let lux: Double
     var monitorConnected = true
+    var sensorStuck = false
     @ViewBuilder let message: () -> Message
 
     var body: some View {
@@ -27,6 +28,12 @@ struct AmbientSensorCard<Message: View>: View {
                     .foregroundStyle(Theme.textPrimary)
             }
 
+            if sensorStuck {
+                Label("No light reading", systemImage: "exclamationmark.triangle")
+                    .font(.caption.bold())
+                    .foregroundStyle(Theme.gold)
+                    .padding(.top, 8)
+            }
             if !monitorConnected {
                 disconnectedBadge
                     .padding(.top, 8)

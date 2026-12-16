@@ -30,10 +30,10 @@ enum SundialIconRenderer {
         static let menuBarActive = Style(
             diameter: 32,
             faceColor: NSColor.clear,
-            rimColor: NSColor(red: 0.96, green: 0.60, blue: 0.10, alpha: 1),
-            tickColor: NSColor(red: 0.96, green: 0.60, blue: 0.10, alpha: 1),
-            gnomonColor: NSColor(red: 0.96, green: 0.60, blue: 0.10, alpha: 1),
-            shadowColor: NSColor(red: 0.96, green: 0.60, blue: 0.10, alpha: 1)
+            rimColor: Theme.activeMenuIcon,
+            tickColor: Theme.activeMenuIcon,
+            gnomonColor: Theme.activeMenuIcon,
+            shadowColor: Theme.activeMenuIcon
         )
 
         static let menuBarInactive = Style(

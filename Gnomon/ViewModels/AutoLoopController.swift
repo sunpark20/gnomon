@@ -40,6 +40,7 @@ public final class AutoLoopController {
     public var autoEnabled = true {
         didSet {
             if autoEnabled != oldValue {
+                stopAutomaticWork()
                 if autoEnabled {
                     manualOverrideAt = nil
                     manualWriteDebouncer.cancel()
@@ -76,7 +77,10 @@ public final class AutoLoopController {
     private var sampleTask: Task<Void, Never>?
     private var syncTask: Task<Void, Never>?
     private let deadband = 2 // PRD §5.3
-    private let sampleInterval: TimeInterval = 1.0
+    private var windowVisible = false
+    private var invalidSamples = 0
+    public private(set) var sensorStuck = false
+    var sampleInterval: TimeInterval = 1.0
     private let manualWriteDebouncer = Debouncer(delay: .milliseconds(200))
     private let contrastWriteDebouncer = Debouncer(delay: .milliseconds(200))
     public private(set) var manualOverrideAt: Date?
@@ -405,18 +409,34 @@ public final class AutoLoopController {
         nextSyncAt = nil
     }
 
+    public func setWindowVisible(_ visible: Bool) {
+        guard windowVisible != visible else { return }
+        windowVisible = visible
+        if !autoEnabled { reconcileAutomaticWork() }
+    }
+
+    private var canPreviewLux: Bool {
+        windowVisible && !autoEnabled && canDiscoverDisplays && didFinishStartup && !recoveringDisplay
+    }
+
     private func reconcileAutomaticWork(reason: String = "auto-resume") {
         guard canRunAutomaticWork else {
             if !recoveringDisplay { remainingRecoveryDelays = nil }
             stopAutomaticWork()
             if automaticWorkEnabled { scheduleDisconnectedRetry() }
+            if canPreviewLux { startSampling(reason: reason, preview: true) }
             return
         }
         guard sampleTask == nil else { return }
         ema.reset()
+        startSampling(reason: reason, preview: false)
+    }
+
+    private func startSampling(reason: String, preview: Bool) {
+        if !sensorStuck { invalidSamples = 0 }
         sampleTask = Task { [weak self, sampleInterval] in
             while !Task.isCancelled {
-                await self?.sampleOnce(reason: reason)
+                await self?.sampleOnce(reason: reason, preview: preview)
                 if self == nil { return }
                 try? await Task.sleep(for: .seconds(sampleInterval), tolerance: .milliseconds(100))
             }
@@ -443,18 +463,27 @@ public final class AutoLoopController {
         }
     }
 
-    private func sampleOnce(reason: String) async {
-        guard canRunAutomaticWork, !Task.isCancelled else { return }
-        let isFirstSample = ema.value == nil
-        do {
-            let raw = try await dependencies.currentLux()
-            guard !Task.isCancelled, canRunAutomaticWork else { return }
-            currentLux = raw
-            emaLux = ema.update(raw)
-            targetBrightness = BrightnessCurve.target(lux: emaLux, parameters: parameters)
-        } catch {
+    private func sampleOnce(reason: String, preview: Bool) async {
+        let reading = try? await dependencies.currentLux()
+        guard !Task.isCancelled, preview ? canPreviewLux : canRunAutomaticWork else { return }
+        let raw = reading.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? 0
+        currentLux = raw
+        guard raw > 0 else {
+            invalidSamples += 1
+            sensorStuck = invalidSamples >= 3
+            // Invalidate scheduled and forced writes from the very first missing sample.
+            ema.reset()
+            syncTask?.cancel()
+            applyTask?.cancel()
+            nextSyncAt = nil
             return
         }
+        invalidSamples = 0
+        sensorStuck = false
+        guard !preview else { return }
+        let isFirstSample = ema.value == nil
+        emaLux = ema.update(raw)
+        targetBrightness = BrightnessCurve.target(lux: emaLux, parameters: parameters)
 
         if isFirstSample || ema.didSnapOnLastUpdate {
             let didSync = await syncCurrentTarget(force: isFirstSample, reason: isFirstSample ? reason : "snap-sync")
