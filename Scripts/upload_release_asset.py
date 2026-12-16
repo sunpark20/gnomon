@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
+import ssl
 import subprocess
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
@@ -54,7 +56,15 @@ def main() -> int:
         },
     )
     try:
-        with urlopen(request, timeout=120) as response:
+        context = ssl.create_default_context()
+        if not os.environ.get("SSL_CERT_FILE"):
+            try:
+                import certifi
+            except ImportError:
+                pass
+            else:
+                context = ssl.create_default_context(cafile=certifi.where())
+        with urlopen(request, timeout=120, context=context) as response:
             uploaded = json.load(response)
     except (HTTPError, URLError) as error:
         raise SystemExit(f"Could not upload {asset.name}: {error}") from error
