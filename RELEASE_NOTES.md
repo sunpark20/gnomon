@@ -1,15 +1,15 @@
-# Gnomon 1.8.4
+# Gnomon 1.9.0
 
 ## 한국어
 
-- 조도센서가 0 lx를 계속 보고해도 모니터가 갑자기 어두워지지 않도록 보호합니다. 조도값이 돌아오면 자동 밝기 조절을 재개합니다.
-- 메인 창이 열려 있으면 Auto를 꺼도 현재 조도를 확인할 수 있습니다.
-- 조도센서 대체 읽기와 센서 상태 표시를 추가했습니다.
-- 로그인할 때 Gnomon을 자동으로 실행하는 설정을 추가했습니다.
+- 밝기를 원하는 수준으로 맞춘 뒤 Remember를 누르면 현재 조도와 밝기를 기억하고 자동 조절을 다시 시작합니다.
+- 어두운 곳에서도 밝기가 부드럽게 변하도록 조절 곡선을 개선했습니다. 1.8.x에서 업데이트하면 기존 곡선을 유지합니다.
+- 설정에서 나에게 맞춘 밝기 곡선을 그래프로 확인할 수 있습니다.
+- 밝기 올리기 기본 단축키를 ⌃⌥⌘0으로, 창 표시 및 숨기기를 ⌃⌥⌘P로 변경했습니다. 저장된 단축키는 유지됩니다. 새 기본값을 적용하려면 Hotkeys에서 Reset to Defaults를 누르세요.
 
 ## English
 
-- Prevents the monitor from suddenly dimming when the ambient light sensor gets stuck at 0 lx, and resumes automatic brightness when readings return.
-- Shows live ambient light readings while the main window is open, even when Auto is off.
-- Adds a fallback light sensor reading and a sensor status indicator.
-- Adds a setting to launch Gnomon at login.
+- Adjust the brightness to your liking, then click Remember to save it for the current light level and resume automatic adjustment.
+- Brightness now changes more smoothly in low light. Upgrading from 1.8.x preserves your existing curve.
+- View your personalized brightness curve in Settings.
+- The default shortcuts are now ⌃⌥⌘0 for Brightness Up and ⌃⌥⌘P for Toggle Window. Saved shortcuts are preserved. Choose Reset to Defaults in Hotkeys to apply the new defaults.

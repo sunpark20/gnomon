@@ -34,7 +34,7 @@ final class HotkeyManagerTests: XCTestCase {
 
     func testDefaultBrightnessMapping() throws {
         let manager = HotkeyManager()
-        let up = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_Equal, modifiers: required))
+        let up = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_0, modifiers: required))
         XCTAssertEqual(manager.mapAction(from: up), .brightnessUp)
         let down = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_Minus, modifiers: required))
         XCTAssertEqual(manager.mapAction(from: down), .brightnessDown)
@@ -52,13 +52,26 @@ final class HotkeyManagerTests: XCTestCase {
         let manager = HotkeyManager()
         let auto = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_A, modifiers: required))
         XCTAssertEqual(manager.mapAction(from: auto), .toggleAuto)
-        let window = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_G, modifiers: required))
+        let window = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_P, modifiers: required))
         XCTAssertEqual(manager.mapAction(from: window), .toggleWindow)
+    }
+
+    func testSavedBindingsSurviveUntilReset() {
+        let custom = KeyBinding(modifiers: required, keyCode: UInt16(kVK_ANSI_Equal))
+        HotkeyBindingStore.save([.brightnessUp: custom, .toggleWindow: .disabled])
+        let saved = HotkeyBindingStore.load()
+        XCTAssertEqual(saved[.brightnessUp], custom)
+        XCTAssertEqual(saved[.toggleWindow], .disabled)
+
+        HotkeyBindingStore.reset()
+        let defaults = HotkeyBindingStore.load()
+        XCTAssertEqual(defaults[.brightnessUp]?.humanReadable, "⌃ ⌥ ⌘ 0")
+        XCTAssertEqual(defaults[.toggleWindow]?.humanReadable, "⌃ ⌥ ⌘ P")
     }
 
     func testMissingModifiersAreIgnored() throws {
         let manager = HotkeyManager()
-        let event = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_Equal, modifiers: [.control, .command]))
+        let event = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_0, modifiers: [.control, .command]))
         XCTAssertNil(manager.mapAction(from: event))
     }
 
@@ -77,7 +90,7 @@ final class HotkeyManagerTests: XCTestCase {
         XCTAssertEqual(manager.mapAction(from: event), .brightnessUp)
 
         // Old default for brightnessUp (=) should no longer trigger it.
-        let oldDefault = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_Equal, modifiers: required))
+        let oldDefault = try XCTUnwrap(makeEvent(keyCode: kVK_ANSI_0, modifiers: required))
         XCTAssertNotEqual(manager.mapAction(from: oldDefault), .brightnessUp)
     }
 

@@ -55,15 +55,15 @@ public struct KeyBinding: Sendable, Codable, Equatable {
     }
 
     public static let defaults: [HotkeyAction: KeyBinding] = [
-        .brightnessUp: KeyBinding(modifiers: controlOptionCommand, keyCode: UInt16(kVK_ANSI_Equal)),
+        .brightnessUp: KeyBinding(modifiers: controlOptionCommand, keyCode: UInt16(kVK_ANSI_0)),
         .brightnessDown: KeyBinding(modifiers: controlOptionCommand, keyCode: UInt16(kVK_ANSI_Minus)),
         .contrastUp: KeyBinding(modifiers: controlOptionCommand, keyCode: UInt16(kVK_ANSI_RightBracket)),
         .contrastDown: KeyBinding(modifiers: controlOptionCommand, keyCode: UInt16(kVK_ANSI_LeftBracket)),
         .toggleAuto: KeyBinding(modifiers: controlOptionCommand, keyCode: UInt16(kVK_ANSI_A)),
-        .toggleWindow: KeyBinding(modifiers: controlOptionCommand, keyCode: UInt16(kVK_ANSI_G)),
+        .toggleWindow: KeyBinding(modifiers: controlOptionCommand, keyCode: UInt16(kVK_ANSI_P)),
     ]
 
-    /// Human-readable form like "⌃⌥⌘ =" used in Settings.
+    /// Human-readable form like "⌃ ⌥ ⌘ 0" used in Settings.
     public var humanReadable: String {
         if isDisabled { return "—" }
         var parts: [String] = []
