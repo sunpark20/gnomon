@@ -6,7 +6,7 @@
 //    • Hotkeys — double-click any row to rebind.
 //    • Brightness Range — Min/Max numeric fields, Reset, calibration curve.
 //    • Sync Options — free-text interval (seconds), active monitor.
-//    • Bug Report — opens the public GitHub form.
+//    • Bug Report — opens the report form on the homepage.
 //    • About — version + description.
 //
 
@@ -312,17 +312,17 @@ struct SettingsWindow: View {
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
         }, content: {
-            Text("GitHub reports are public. Do not include personal information or raw logs.")
+            Text("Reports are not made public. Leave out personal information and raw logs.")
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
             HStack(spacing: 8) {
-                Button(action: openGitHubReport) {
-                    Label("Report on GitHub", systemImage: "ladybug")
+                Button(action: openReport) {
+                    Label("Report a Problem", systemImage: "ladybug")
                         .font(.caption)
                 }
                 .buttonStyle(.borderedProminent)
             }
-            Text("Reports open in your browser and may require a GitHub account.")
+            Text("The form opens in your browser. No sign-in is needed.")
                 .font(.caption2)
                 .foregroundStyle(Theme.textSecondary)
             HStack(spacing: 6) {
@@ -364,7 +364,7 @@ struct SettingsWindow: View {
             Text("Gnomon · v\(version) (\(build))")
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
-            Text("Bug reports use one shared public GitHub tracker.")
+            Text("Bug reports are sent through a form on the developer's homepage.")
                 .font(.caption2)
                 .foregroundStyle(Theme.textSecondary)
         }
@@ -428,8 +428,8 @@ struct SettingsWindow: View {
         NSWorkspace.shared.open(url)
     }
 
-    private func openGitHubReport() {
-        guard let link = Self.reportTarget.github(metadata: .current()) else {
+    private func openReport() {
+        guard let link = Self.reportTarget.report(metadata: .current()) else {
             reportStatus = "Could not create the report link."
             return
         }

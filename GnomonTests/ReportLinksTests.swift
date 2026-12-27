@@ -2,7 +2,7 @@ import ReportKit
 import XCTest
 
 final class ReportLinksTests: XCTestCase {
-    func testGnomonTargetUsesTheExpectedGitHubForm() throws {
+    func testGnomonTargetUsesTheHomepageForm() throws {
         let target = ReportTarget(
             appID: "gnomon",
             displayName: "Gnomon",
@@ -15,13 +15,15 @@ final class ReportLinksTests: XCTestCase {
             device: "Mac"
         )
 
-        let link = try XCTUnwrap(target.github(metadata: metadata))
+        let link = try XCTUnwrap(target.report(metadata: metadata))
         let components = try XCTUnwrap(URLComponents(url: link.url, resolvingAgainstBaseURL: false))
         let values = Dictionary(uniqueKeysWithValues: (components.queryItems ?? []).compactMap { item in
             item.value.map { (item.name, $0) }
         })
 
-        XCTAssertEqual(values["template"], "gnomon-bug.yml")
+        XCTAssertEqual(components.host, "ninjaturtle.win")
+        XCTAssertEqual(components.path, "/report")
+        XCTAssertEqual(values["app"], "gnomon")
         XCTAssertNil(values["labels"])
         XCTAssertNil(values["body"])
     }

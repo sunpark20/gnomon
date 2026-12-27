@@ -23,7 +23,7 @@ packages:
     exactVersion: "2.9.4"
   ReportKit:
     url: https://github.com/sunpark20/errorreport.git
-    from: "1.1.0"
+    from: "1.3.0"
 
 targets:
   Gnomon:
@@ -62,8 +62,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.sunguk.gnomon.Gnomon
         PRODUCT_NAME: Gnomon
         APP_DISPLAY_NAME: Gnomon
-        MARKETING_VERSION: "1.9.0"
-        CURRENT_PROJECT_VERSION: "7"
+        MARKETING_VERSION: "1.9.1"
+        CURRENT_PROJECT_VERSION: "8"
         COMBINE_HIDPI_IMAGES: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_HARDENED_RUNTIME: YES
