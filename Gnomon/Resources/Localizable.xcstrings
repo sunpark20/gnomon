@@ -416,7 +416,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "英雄的旅程，就从这样的光线下开始。"
+            "value" : "英雄的旅程，就在这样的光线下开始。"
           }
         }
       }
@@ -2824,7 +2824,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "光线正适合夜袭。带上装备！"
+            "value" : "光线正适合夜间团本。带上装备！"
           }
         }
       }
@@ -2980,7 +2980,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "核爆発級のまぶしさ。今すぐ窓を閉めて！"
+            "value" : "超新星級のまぶしさ。今すぐ窓を閉めて！"
           }
         },
         "ko" : {
@@ -2992,7 +2992,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "亮度堪比核爆。快关窗，就现在！"
+            "value" : "亮度堪比超新星。快关窗，就现在！"
           }
         }
       }
@@ -3400,7 +3400,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "報告内容は公開されません。個人情報やログの原文は含めないでください。"
+            "value" : "報告内容は公開されません。個人情報や生のログは含めないでください。"
           }
         },
         "ko" : {
