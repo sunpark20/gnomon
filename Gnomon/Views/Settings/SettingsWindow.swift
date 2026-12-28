@@ -34,6 +34,7 @@ struct SettingsWindow: View {
     @FocusState private var minFocused: Bool
     @FocusState private var maxFocused: Bool
 
+    static let sponsorsURL = URL(string: "https://github.com/sponsors/sunpark20")
     private static let reportTarget = ReportTarget(
         appID: "gnomon",
         displayName: "Gnomon",
@@ -334,6 +335,16 @@ struct SettingsWindow: View {
                 .buttonStyle(.plain)
                 .help("Review and redact logs before sharing them")
                 Spacer()
+                if let url = Self.sponsorsURL {
+                    Link(destination: url) {
+                        Label("Support Development", systemImage: "heart.fill")
+                            .font(.caption)
+                            .foregroundStyle(Theme.gold)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Sponsoring on GitHub doesn’t change any app features.")
+                    .padding(.trailing, 8)
+                }
                 Button(action: {
                     if let url = URL(string: "https://homeninja.vercel.app/#gnomon") {
                         NSWorkspace.shared.open(url)

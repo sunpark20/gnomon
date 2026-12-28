@@ -23,6 +23,7 @@ Debug 빌드는 `Gnomon Test`(`com.sunguk.gnomon.Gnomon.test`, 노란 TEST 아�
 
 ## 릴리스
 
+- [ ] GitHub Sponsors 가입 승인 전에는 후원 링크가 포함된 버전을 출시하지 않는다. 승인 후 https://github.com/sponsors/sunpark20 에서 후원 화면이 열리는지 확인한다.
 - 버전을 올릴 때 `project.yml`의 `MARKETING_VERSION`, `shipping.yml`, `RELEASE_NOTES.md`(한국어·영어, GitHub Release 본문)를 함께 고친다.
 - `shipping.yml`은 홈페이지(HOMEninja)가 읽는 앱 정보 원천이다. 지우거나 형식을 바꾸지 않는다.
 - 배포는 `./Scripts/release.sh <version>`(서명·공증·DMG·Sparkle appcast·GitHub Release). 사용자가 요청할 때만 실행한다.

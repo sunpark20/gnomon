@@ -16,6 +16,7 @@
 | Sync | 동기화 | 同期 | 同步 |
 | Hotkeys | 단축키 | ショートカット | 快捷键 |
 | External monitor | 외장 모니터 | 外部モニター | 外接显示器 |
+| Support Development | 개발 후원하기 | 開発を支援 | 支持开发 |
 | Bug Report | 문제 신고 | 問題の報告 | 问题反馈 |
 
 버튼은 동작을 짧게 쓰고, 안내는 정중한 문장으로 쓴다. 센서 카드의 순환 문구는 게임과 판타지의 농담을 살린다. 브랜드 Gnomon과 단위 lx, DDC는 그대로 쓴다. Debug의 이름은 모든 언어에서 Gnomon Test다.

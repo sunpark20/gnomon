@@ -3809,6 +3809,34 @@
         }
       }
     },
+    "Sponsoring on GitHub doesn’t change any app features." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sponsoring on GitHub doesn’t change any app features."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHubで支援しても、アプリの機能は変わりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub에서 후원해도 앱 기능은 달라지지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 GitHub 赞助不会改变应用的任何功能。"
+          }
+        }
+      }
+    },
     "Standard office lighting. Daily quests await." : {
       "localizations" : {
         "en" : {
@@ -4001,6 +4029,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仲夏节开始了。输入 /跳舞 吧！"
+          }
+        }
+      }
+    },
+    "Support Development" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support Development"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開発を支援"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개발 후원하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持开发"
           }
         }
       }

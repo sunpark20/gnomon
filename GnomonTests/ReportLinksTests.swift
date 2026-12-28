@@ -1,7 +1,14 @@
 import ReportKit
 import XCTest
+@testable import Gnomon
 
 final class ReportLinksTests: XCTestCase {
+    @MainActor
+    func testSupportLinkUsesGitHubSponsors() throws {
+        let url = try XCTUnwrap(SettingsWindow.sponsorsURL)
+        XCTAssertEqual(url.absoluteString, "https://github.com/sponsors/sunpark20")
+    }
+
     func testGnomonTargetUsesTheHomepageForm() throws {
         let target = ReportTarget(
             appID: "gnomon",
