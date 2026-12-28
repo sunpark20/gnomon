@@ -49,9 +49,12 @@ public final class OnboardingViewModel {
         luxState = .running
         do {
             let lux = try await luxReader.currentLux()
-            luxState = .passed(detail: String(format: "Ambient sensor OK (%.0f lx)", lux))
+            luxState = .passed(detail: String(localized: "Ambient sensor OK (\(Int(lux.rounded())) lx)"))
         } catch {
-            luxState = .failed(detail: "macOS auto-brightness must be enabled in System Settings → Displays")
+            luxState =
+                .failed(
+                    detail: String(localized: "macOS auto-brightness must be enabled in System Settings → Displays")
+                )
         }
     }
 
@@ -59,15 +62,13 @@ public final class OnboardingViewModel {
         ddcState = .running
         do {
             let monitors = try await ddcClient.listDisplays()
-            let external = monitors.filter { !$0.uuid.isEmpty }
-            if external.isEmpty {
-                ddcState = .failed(detail: "No DDC-addressable external monitor found")
+            if let external = monitors.first(where: { !$0.uuid.isEmpty }) {
+                ddcState = .passed(detail: String(localized: "Detected: \(external.localizedDisplayName)"))
             } else {
-                let name = external.first?.displayName ?? "external monitor"
-                ddcState = .passed(detail: "Detected: \(name)")
+                ddcState = .failed(detail: String(localized: "No DDC-addressable external monitor found"))
             }
         } catch {
-            ddcState = .failed(detail: "DDC error: \(error.localizedDescription)")
+            ddcState = .failed(detail: String(localized: "DDC error: \(error.localizedDescription)"))
         }
     }
 
@@ -75,6 +76,6 @@ public final class OnboardingViewModel {
         let lunar = NSWorkspace.shared.runningApplications.first { app in
             app.bundleIdentifier == "com.alin23.Lunar"
         }
-        return lunar != nil ? "Lunar is running. Please quit it to avoid DDC conflicts." : nil
+        return lunar != nil ? String(localized: "Lunar is running. Please quit it to avoid DDC conflicts.") : nil
     }
 }

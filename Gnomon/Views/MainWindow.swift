@@ -14,6 +14,14 @@ struct MainWindow: View {
     @State private var isWindowVisible = false
 
     var body: some View {
+        content(isWindowVisible: isWindowVisible)
+            .background(WindowVisibilityReader(isVisible: $isWindowVisible))
+            .onChange(of: isWindowVisible, initial: true) { _, visible in controller.setWindowVisible(visible) }
+            .onDisappear { controller.setWindowVisible(false) }
+            .environment(\.controlActiveState, .active)
+    }
+
+    func content(isWindowVisible: Bool) -> some View {
         VStack(spacing: 0) {
             topBar
             HStack(alignment: .top, spacing: 20) {
@@ -36,10 +44,6 @@ struct MainWindow: View {
         }
         .background(Theme.background)
         .frame(minWidth: 960)
-        .background(WindowVisibilityReader(isVisible: $isWindowVisible))
-        .onChange(of: isWindowVisible, initial: true) { _, visible in controller.setWindowVisible(visible) }
-        .onDisappear { controller.setWindowVisible(false) }
-        .environment(\.controlActiveState, .active)
     }
 
     private var topBar: some View {

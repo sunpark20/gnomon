@@ -16,6 +16,16 @@ public struct M1DDCClient: Sendable {
         case ddcWriteFailed
 
         public var errorDescription: String? {
+            String(localized: message)
+        }
+
+        var diagnosticDescription: String {
+            var resource = message
+            resource.locale = Locale(identifier: "en")
+            return String(localized: resource)
+        }
+
+        private var message: LocalizedStringResource {
             switch self {
             case let .displayNotFound(slot):
                 "Display at slot \(slot) not found"

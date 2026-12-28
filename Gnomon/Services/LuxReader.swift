@@ -11,9 +11,9 @@ public struct LuxReader: Sendable {
 
         public var errorDescription: String? {
             switch self {
-            case .serviceNotFound: "Built-in display sensor service not found"
-            case .propertyNotFound: "AmbientBrightness property not found"
-            case .invalidReading: "Invalid ambient light sensor value"
+            case .serviceNotFound: String(localized: "Built-in display sensor service not found")
+            case .propertyNotFound: String(localized: "AmbientBrightness property not found")
+            case .invalidReading: String(localized: "Invalid ambient light sensor value")
             }
         }
     }

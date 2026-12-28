@@ -88,7 +88,7 @@ public final class UpdateChecker: ObservableObject {
     /// Opens Sparkle's native update checker and installation flow.
     public func checkManually() async {
         guard let updaterController else {
-            statusMessage = "Updates are available in installed release builds."
+            statusMessage = String(localized: "Updates are available in installed release builds.")
             return
         }
 

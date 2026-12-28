@@ -93,7 +93,7 @@ enum NativeDDC {
                 continue
             }
 
-            let name = productName(for: entry) ?? "External Display"
+            let name = productName(for: entry) ?? MonitorID.unnamedDisplay
             print("[NativeDDC] entry \(entryCount) (id=\(entryID)): \(name), brightness=\(brightness)")
             displays.append(DisplayInfo(entryID: entryID, name: name))
         }

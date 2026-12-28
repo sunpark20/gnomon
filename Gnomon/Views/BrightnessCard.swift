@@ -52,13 +52,12 @@ struct BrightnessCard: View {
                     .foregroundStyle(Theme.textPrimary)
             }
             Spacer()
-            Toggle("Auto", isOn: Binding(
+            Toggle(isOn: Binding(
                 get: { controller.autoEnabled },
                 set: { _ in controller.toggleAuto() }
-            ))
-            .toggleStyle(GoldToggleStyle())
-            .labelsHidden()
-            .accessibilityLabel("Auto brightness")
+            )) { EmptyView() }
+                .toggleStyle(GoldToggleStyle())
+                .accessibilityLabel("Auto brightness")
             HStack(spacing: 6) {
                 Text("Auto").font(.caption).foregroundStyle(Theme.textSecondary)
             }
@@ -176,8 +175,8 @@ struct BrightnessCard: View {
             .disabled(!controller.canRememberCalibration)
             .help(
                 controller.canRememberCalibration
-                    ? "Auto keeps this brightness in this light, then turns back on."
-                    : "No light reading yet."
+                    ? String(localized: "Auto keeps this brightness in this light, then turns back on.")
+                    : String(localized: "No light reading yet.")
             )
         }
     }

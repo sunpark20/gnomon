@@ -94,7 +94,7 @@ struct AmbientSensorCard<Message: View>: View {
     }
 
     private var formattedLux: String {
-        String(format: "%.0f", max(0, lux))
+        max(0, lux).formatted(.number.grouping(.never).precision(.fractionLength(0)))
     }
 
     /// Stylised MacBook silhouette with a glowing dot at the sensor location
@@ -218,7 +218,7 @@ private struct QRCodeImage: View {
 
 #Preview("Night") {
     AmbientSensorCard(lux: 17) {
-        SensorMessageView(message: .witty("Night-raid-ready illumination. Grab your gear."))
+        SensorMessageView(message: .witty(WittyLabels.pick(for: .veryDim, seed: 5)))
     }
     .padding()
     .background(Theme.background)
@@ -226,7 +226,7 @@ private struct QRCodeImage: View {
 
 #Preview("Disconnected") {
     AmbientSensorCard(lux: 26, monitorConnected: false) {
-        SensorMessageView(message: .witty("The Goldshire Inn glows softer than this. Cozy."))
+        SensorMessageView(message: .witty(WittyLabels.pick(for: .veryDim, seed: 1)))
     }
     .padding()
     .background(Theme.background)

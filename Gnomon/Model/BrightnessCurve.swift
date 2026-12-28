@@ -16,11 +16,11 @@ import Foundation
 
 public enum BrightnessCurve {
     /// User-facing explanation of calibration. Shown in onboarding and Settings.
-    public static let calibrationTip = """
+    public static let calibrationTip = String(localized: """
     Hold white paper next to a white window. Drag the brightness slider until the screen \
     matches the paper, then click Remember. Auto keeps that brightness in that light. \
     Repeat once in dim light and once in bright light.
-    """
+    """)
 
     /// Lux at or below which the default curve returns Min on new installs.
     /// macOS reports about 1–3 lux even with the sensor completely covered.

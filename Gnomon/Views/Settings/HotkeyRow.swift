@@ -90,7 +90,7 @@ struct HotkeyRecorder: NSViewRepresentable {
             NSColor.systemOrange.withAlphaComponent(0.15).setFill()
             path.fill()
             let text = NSAttributedString(
-                string: "Press keys…",
+                string: String(localized: "Press keys…"),
                 attributes: [
                     .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular),
                     .foregroundColor: NSColor.systemOrange,

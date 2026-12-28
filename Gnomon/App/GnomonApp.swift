@@ -14,6 +14,7 @@ struct GnomonApp: App {
         appDelegate.controller
     }
 
+    @Environment(\.openWindow) private var openWindow
     @State private var onboarding = OnboardingViewModel()
     @AppStorage("onboardingCompletedAt") private var onboardingCompletedAt: Double = 0
 
@@ -40,7 +41,11 @@ struct GnomonApp: App {
                     })
                 }
             }
+            .onAppear {
+                WindowManager.shared.reopenMain = { [openWindow] in openWindow(id: "main") }
+            }
         }
+        .defaultLaunchBehavior(GnomonAppDelegate.isHostedTest ? .suppressed : .automatic)
         .windowResizability(.contentMinSize)
         .defaultSize(width: 1000, height: 620)
 
@@ -51,14 +56,15 @@ struct GnomonApp: App {
                 })
                 .background(FrameAutosave(name: "GnomonSettingsWindow.v5"))
         }
+        .defaultLaunchBehavior(GnomonAppDelegate.isHostedTest ? .suppressed : .automatic)
         .windowResizability(.contentMinSize)
         .defaultSize(width: 480, height: 900)
     }
 
     private static var mainWindowTitle: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-        guard let version, !version.isEmpty else { return "Gnomon" }
-        return "Gnomon \(version)"
+        guard let version, !version.isEmpty else { return String(localized: "Gnomon") }
+        return String(localized: "Gnomon \(version)")
     }
 }
 

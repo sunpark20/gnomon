@@ -27,7 +27,7 @@ public final class StatusBarController: NSObject, NSMenuDelegate {
     private func configureButton() {
         guard let button = statusItem.button else { return }
         // Initial placeholder — IconUpdater will render the real sundial.
-        let image = NSImage(systemSymbolName: "sun.max.fill", accessibilityDescription: "Gnomon")
+        let image = NSImage(systemSymbolName: "sun.max.fill", accessibilityDescription: String(localized: "Gnomon"))
         image?.isTemplate = true
         button.image = image
         button.target = StatusBarProxy.shared
@@ -38,11 +38,15 @@ public final class StatusBarController: NSObject, NSMenuDelegate {
     private func buildMenu() {
         let menu = NSMenu()
         menu.delegate = self
-        menu.addItem(withTitle: "Show Window", action: #selector(StatusBarProxy.showWindow), keyEquivalent: "")
-            .target = StatusBarProxy.shared
+        menu.addItem(
+            withTitle: String(localized: "Show Window"),
+            action: #selector(StatusBarProxy.showWindow),
+            keyEquivalent: ""
+        )
+        .target = StatusBarProxy.shared
         menu.addItem(.separator())
         let quit = menu.addItem(
-            withTitle: "Quit Gnomon",
+            withTitle: String(localized: "Quit Gnomon"),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )

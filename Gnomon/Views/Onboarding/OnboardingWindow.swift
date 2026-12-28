@@ -19,12 +19,12 @@ struct OnboardingWindow: View {
                 header
                 VStack(spacing: 12) {
                     CheckRow(
-                        title: "Detecting external monitor…",
+                        title: "External monitor",
                         state: viewModel.ddcState,
                         retry: { Task { await viewModel.runDDCCheck() } }
                     )
                     CheckRow(
-                        title: "Checking ambient light sensor…",
+                        title: "Ambient light sensor",
                         state: viewModel.luxState,
                         retry: { Task { await viewModel.runLuxCheck() } }
                     )
@@ -34,10 +34,13 @@ struct OnboardingWindow: View {
                     Button("Skip for now", action: onComplete)
                         .buttonStyle(.borderless)
                     Spacer()
-                    Button(allReady ? "Start" : "Start Calibration", action: onComplete)
-                        .buttonStyle(.borderedProminent)
-                        .tint(Theme.gold)
-                        .disabled(viewModel.ddcState == .running || viewModel.luxState == .running)
+                    Button(
+                        allReady ? String(localized: "Start") : String(localized: "Start Calibration"),
+                        action: onComplete
+                    )
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.gold)
+                    .disabled(viewModel.ddcState == .running || viewModel.luxState == .running)
                 }
             }
             .frame(maxWidth: 460)
@@ -46,7 +49,7 @@ struct OnboardingWindow: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background)
-        .task { await viewModel.runAll() }
+        .task { if !GnomonAppDelegate.isHostedTest { await viewModel.runAll() } }
     }
 
     private var allReady: Bool {
@@ -76,7 +79,7 @@ struct OnboardingWindow: View {
 }
 
 private struct CheckRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let state: OnboardingViewModel.CheckState
     let retry: () -> Void
 
@@ -120,8 +123,8 @@ private struct CheckRow: View {
 
     private var detailText: String {
         switch state {
-        case .pending: "Not started"
-        case .running: "Running…"
+        case .pending: String(localized: "Not started")
+        case .running: String(localized: "Running…")
         case let .passed(detail): detail
         case let .failed(detail): detail
         }

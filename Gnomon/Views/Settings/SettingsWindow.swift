@@ -107,10 +107,7 @@ struct SettingsWindow: View {
 
     /// Renders `30` as "30", `0.5` as "0.5", `12.3456` as "12.35".
     private static func formatInterval(_ value: Double) -> String {
-        if value.rounded() == value {
-            return String(format: "%.0f", value)
-        }
-        return String(format: "%.2f", value).trimmingTrailingZeros()
+        value.formatted(.number.grouping(.never).precision(.fractionLength(0 ... 2)))
     }
 
     // MARK: - Sections
@@ -222,7 +219,7 @@ struct SettingsWindow: View {
     }
 
     private func rangeField(
-        title: String,
+        title: LocalizedStringKey,
         text: Binding<String>,
         isFocused: FocusState<Bool>.Binding,
         isPending: Bool,
@@ -281,7 +278,7 @@ struct SettingsWindow: View {
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
                     ForEach([5.0, 30.0, 60.0, 300.0], id: \.self) { preset in
-                        Button(Self.formatInterval(preset) + "s") {
+                        Button("\(Int(preset))s") {
                             syncIntervalSeconds = preset
                         }
                         .buttonStyle(.bordered)
@@ -372,9 +369,10 @@ struct SettingsWindow: View {
 
     // MARK: - Helpers
 
-    private static let tipTooFast = "Too fast — may damage your monitor."
-    private static let tipTooSlow = "Very slow — brightness may feel out of sync."
-    private static let tipDefault = "Sudden light changes apply instantly, regardless of sync interval."
+    private static let tipTooFast = String(localized: "Too fast — may damage your monitor.")
+    private static let tipTooSlow = String(localized: "Very slow — brightness may feel out of sync.")
+    private static let tipDefault =
+        String(localized: "Sudden light changes apply instantly, regardless of sync interval.")
 
     private var intervalTip: String {
         if syncIntervalSeconds < 1 { return Self.tipTooFast }
@@ -390,8 +388,12 @@ struct SettingsWindow: View {
     }
 
     private func commitIntervalText() {
+        guard intervalIsPending else { return }
         let trimmed = intervalText.trimmingCharacters(in: .whitespaces)
-        if let value = Double(trimmed), value > 0 {
+        let style = FloatingPointFormatStyle<Double>.number.grouping(.never)
+        if let value = (try? Double(trimmed, format: style, lenient: false)) ?? Double(trimmed),
+           value.isFinite, value > 0
+        {
             syncIntervalSeconds = value
             intervalText = Self.formatInterval(value)
         } else {
@@ -430,18 +432,22 @@ struct SettingsWindow: View {
 
     private func openReport() {
         guard let link = Self.reportTarget.report(metadata: .current()) else {
-            reportStatus = "Could not create the report link."
+            reportStatus = String(localized: "Could not create the report link.")
             return
         }
         showReportStatus(for: ReportOpener.open(link))
     }
 
     private func showReportStatus(for status: ReportOpener.Status) {
-        guard let message = status.userMessage else {
+        switch status {
+        case .opened:
             reportStatus = nil
             return
+        case .copiedToClipboard:
+            reportStatus = String(localized: "Couldn’t open the report link. The link was copied to the clipboard.")
+        case .unavailable:
+            reportStatus = String(localized: "Could not open or copy the report link.")
         }
-        reportStatus = message
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(4))
             reportStatus = nil
@@ -454,19 +460,24 @@ struct SettingsWindow: View {
 // MARK: - Container
 
 struct SettingsSection<Trailing: View, Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     let iconName: String
     let trailing: Trailing
     @ViewBuilder var content: Content
 
-    init(title: String, iconName: String, @ViewBuilder trailing: () -> Trailing, @ViewBuilder content: () -> Content) {
+    init(
+        title: LocalizedStringKey,
+        iconName: String,
+        @ViewBuilder trailing: () -> Trailing,
+        @ViewBuilder content: () -> Content
+    ) {
         self.title = title
         self.iconName = iconName
         self.trailing = trailing()
         self.content = content()
     }
 
-    init(title: String, iconName: String, @ViewBuilder content: () -> Content) where Trailing == EmptyView {
+    init(title: LocalizedStringKey, iconName: String, @ViewBuilder content: () -> Content) where Trailing == EmptyView {
         self.title = title
         self.iconName = iconName
         trailing = EmptyView()

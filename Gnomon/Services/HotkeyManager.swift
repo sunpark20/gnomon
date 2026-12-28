@@ -19,12 +19,12 @@ public enum HotkeyAction: String, CaseIterable, Sendable, Codable {
 
     public var displayName: String {
         switch self {
-        case .brightnessUp: "Brightness Up"
-        case .brightnessDown: "Brightness Down"
-        case .contrastUp: "Contrast Up"
-        case .contrastDown: "Contrast Down"
-        case .toggleAuto: "Toggle Auto"
-        case .toggleWindow: "Toggle Window"
+        case .brightnessUp: String(localized: "Brightness Up")
+        case .brightnessDown: String(localized: "Brightness Down")
+        case .contrastUp: String(localized: "Contrast Up")
+        case .contrastDown: String(localized: "Contrast Down")
+        case .toggleAuto: String(localized: "Toggle Auto")
+        case .toggleWindow: String(localized: "Toggle Window")
         }
     }
 }
@@ -101,7 +101,7 @@ public struct KeyBinding: Sendable, Codable, Equatable {
         case kVK_ANSI_Slash: "/"
         case kVK_ANSI_Backslash: "\\"
         case kVK_ANSI_Grave: "`"
-        case kVK_Space: "Space"
+        case kVK_Space: String(localized: "Space")
         case kVK_Return: "↵"
         case kVK_Tab: "⇥"
         case kVK_Escape: "⎋"

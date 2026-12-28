@@ -11,6 +11,12 @@ import AppKit
 import Foundation
 import Observation
 
+private extension Error {
+    var diagnosticDescription: String {
+        (self as? M1DDCClient.ClientError)?.diagnosticDescription ?? localizedDescription
+    }
+}
+
 private enum AutoLoopWriteError: LocalizedError {
     case brightnessVerificationFailed(expected: Int, actual: Int)
 
@@ -379,12 +385,12 @@ public final class AutoLoopController {
                     throw error
                 } catch {
                     try Task.checkCancellation()
-                    markMonitorUnhealthy(reason: error.localizedDescription)
+                    markMonitorUnhealthy(reason: error.diagnosticDescription)
                     throw error
                 }
             } else {
                 try Task.checkCancellation()
-                markMonitorUnhealthy(reason: firstError.localizedDescription)
+                markMonitorUnhealthy(reason: firstError.diagnosticDescription)
                 throw firstError
             }
         }
@@ -549,7 +555,7 @@ public final class AutoLoopController {
             return false
         } catch {
             lastSentBrightness = nil
-            print("[\(reason)] DDC error (after retry): \(error.localizedDescription)")
+            print("[\(reason)] DDC error (after retry): \(error.diagnosticDescription)")
             return false
         }
     }
@@ -639,7 +645,7 @@ public final class AutoLoopController {
                 return
             } catch {
                 lastSentBrightness = nil
-                print("[manual] DDC error: \(error.localizedDescription)")
+                print("[manual] DDC error: \(error.diagnosticDescription)")
             }
         }
     }
@@ -692,8 +698,8 @@ public final class AutoLoopController {
                 reconcileAutomaticWork()
             } catch {
                 guard !Task.isCancelled else { return }
-                markMonitorUnhealthy(reason: error.localizedDescription)
-                print("[contrast] DDC error: \(error.localizedDescription)")
+                markMonitorUnhealthy(reason: error.diagnosticDescription)
+                print("[contrast] DDC error: \(error.diagnosticDescription)")
             }
         }
     }

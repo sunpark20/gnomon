@@ -7,7 +7,7 @@
 //  Cmd+W is intercepted to hide (orderOut) instead of close, keeping the
 //  window alive for instant re-show. If the user clicks the traffic-light
 //  close button, SwiftUI fully destroys the window; in that case we
-//  trigger "File > New Gnomon Window" to let SwiftUI recreate it.
+//  reopen it by scene ID so it works in every menu language.
 //
 
 import AppKit
@@ -28,6 +28,7 @@ public final class WindowManager {
         var wasVisible = false
     }
 
+    var reopenMain: (() -> Void)?
     private var entries: [WindowID: Entry] = [:]
     private var cmdWMonitor: Any?
 
@@ -63,7 +64,7 @@ public final class WindowManager {
         if let w = entries[.main]?.window {
             w.makeKeyAndOrderFront(nil)
         } else {
-            reopenViaSwiftUI()
+            reopenMain?()
         }
     }
 
@@ -80,14 +81,6 @@ public final class WindowManager {
         show()
         if let w = entries[.settings]?.window, entries[.settings]?.wasVisible == true {
             w.makeKeyAndOrderFront(nil)
-        }
-    }
-
-    private func reopenViaSwiftUI() {
-        guard let fileMenu = NSApp.mainMenu?.item(withTitle: "File")?.submenu else { return }
-        for item in fileMenu.items where item.title.contains("New") && item.title.contains("Gnomon") {
-            _ = item.target?.perform(item.action, with: item)
-            return
         }
     }
 

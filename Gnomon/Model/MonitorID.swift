@@ -15,6 +15,13 @@ public struct MonitorID: Hashable, Sendable, Identifiable {
     /// Human-readable name (e.g. "LG HDR 4K").
     public let displayName: String
 
+    /// Keep the fallback in diagnostics stable even when the interface language changes.
+    static let unnamedDisplay = "External Display"
+
+    var localizedDisplayName: String {
+        displayName == Self.unnamedDisplay ? String(localized: "External Display") : displayName
+    }
+
     /// IOKit registry entry ID (as string) for native DDC.
     public let uuid: String
 
