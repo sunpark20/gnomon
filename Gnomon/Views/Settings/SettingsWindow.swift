@@ -98,14 +98,6 @@ struct SettingsWindow: View {
         intervalText.trimmingCharacters(in: .whitespaces) != Self.formatInterval(syncIntervalSeconds)
     }
 
-    private var minIsPending: Bool {
-        minText.trimmingCharacters(in: .whitespaces) != String(brightnessMin)
-    }
-
-    private var maxIsPending: Bool {
-        maxText.trimmingCharacters(in: .whitespaces) != String(brightnessMax)
-    }
-
     /// Renders `30` as "30", `0.5` as "0.5", `12.3456` as "12.35".
     private static func formatInterval(_ value: Double) -> String {
         value.formatted(.number.grouping(.never).precision(.fractionLength(0 ... 2)))
@@ -163,14 +155,14 @@ struct SettingsWindow: View {
                     title: "Min",
                     text: $minText,
                     isFocused: $minFocused,
-                    isPending: minIsPending,
+                    saved: brightnessMin,
                     onSubmit: commitMinText
                 )
                 rangeField(
                     title: "Max",
                     text: $maxText,
                     isFocused: $maxFocused,
-                    isPending: maxIsPending,
+                    saved: brightnessMax,
                     onSubmit: commitMaxText
                 )
                 Spacer()
@@ -223,10 +215,11 @@ struct SettingsWindow: View {
         title: LocalizedStringKey,
         text: Binding<String>,
         isFocused: FocusState<Bool>.Binding,
-        isPending: Bool,
+        saved: Int,
         onSubmit: @escaping () -> Void
     ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        let isPending = text.wrappedValue.trimmingCharacters(in: .whitespaces) != String(saved)
+        return VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.caption).foregroundStyle(Theme.textSecondary)
             TextField("", text: text)
                 .textFieldStyle(.roundedBorder)
@@ -238,7 +231,10 @@ struct SettingsWindow: View {
                         .animation(.easeInOut(duration: 0.15), value: isPending)
                 )
                 .onSubmit(onSubmit)
-                .onKeyPress(.escape) { isFocused.wrappedValue = false
+                .onKeyPress(.escape) {
+                    // Losing focus commits, so put the saved value back first.
+                    text.wrappedValue = String(saved)
+                    isFocused.wrappedValue = false
                     return .handled
                 }
             pendingHint(isPending: isPending)
@@ -272,7 +268,9 @@ struct SettingsWindow: View {
                                 .animation(.easeInOut(duration: 0.15), value: intervalIsPending)
                         )
                         .onSubmit { commitIntervalText() }
-                        .onKeyPress(.escape) { intervalFocused = false
+                        .onKeyPress(.escape) {
+                            intervalText = Self.formatInterval(syncIntervalSeconds)
+                            intervalFocused = false
                             return .handled
                         }
                     Text("s")

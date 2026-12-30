@@ -80,9 +80,9 @@ struct BrightnessCard: View {
                         return .handled
                     }
                     .onChange(of: editText) { _, newValue in
-                        // Auto-commit when the user types a 2-digit value (10–99).
-                        // 1-digit or 100 still needs Enter to avoid premature commit.
-                        if newValue.count == 2, let value = Int(newValue), (10 ... 99).contains(value) {
+                        // Auto-commit when the user types a 2-digit value (11–99).
+                        // 1-digit, 10 and 100 need Enter: "10" may be the start of "100".
+                        if newValue.count == 2, let value = Int(newValue), (11 ... 99).contains(value) {
                             controller.userSetBrightness(value)
                             isEditingNumber = false
                         }
