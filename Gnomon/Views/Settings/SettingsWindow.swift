@@ -344,7 +344,7 @@ struct SettingsWindow: View {
                     .padding(.trailing, 8)
                 }
                 Button(action: {
-                    if let url = URL(string: "https://homeninja.vercel.app/#gnomon") {
+                    if let url = URL(string: "https://ninjaturtle.win/#gnomon") {
                         NSWorkspace.shared.open(url)
                     }
                 }, label: {
