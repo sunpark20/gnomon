@@ -14,8 +14,8 @@ app:
 release:
   macos: "https://github.com/sunpark20/gnomon/releases/tag/v1.9.1"
 web:
-  privacy: "https://homeninja.vercel.app/privacy/gnomon"
-  support: "https://homeninja.vercel.app/support/gnomon"
+  privacy: "https://ninjaturtle.win/privacy/gnomon"
+  support: "https://ninjaturtle.win/support/gnomon"
 reporting:
   template: gnomon-bug.yml
   locales: [en]
