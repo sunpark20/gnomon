@@ -6,13 +6,14 @@ app:
   tagline_ko: "MacBook 조도센서로 외장 모니터 밝기를 자동으로 맞춰줍니다"
   tagline_en: "Automatically matches external monitor brightness using your MacBook's ambient light sensor"
   platforms: [macos]
+  languages: [en, ko, ja, zh-Hans]
   bundle_ids: [com.sunguk.gnomon.Gnomon]
   min_os: "macOS 15.0+, Apple Silicon"
-  version: "1.9.1"
+  version: "1.10.0"
   status: released
-  updated_at: "2026.12"
+  updated_at: "2027.01"
 release:
-  macos: "https://github.com/sunpark20/gnomon/releases/tag/v1.9.1"
+  macos: "https://github.com/sunpark20/gnomon/releases/tag/v1.10.0"
 web:
   privacy: "https://ninjaturtle.win/privacy/gnomon"
   support: "https://ninjaturtle.win/support/gnomon"
