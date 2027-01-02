@@ -4,9 +4,8 @@ import XCTest
 
 final class ReportLinksTests: XCTestCase {
     @MainActor
-    func testSupportLinkUsesGitHubSponsors() throws {
-        let url = try XCTUnwrap(SettingsWindow.sponsorsURL)
-        XCTAssertEqual(url.absoluteString, "https://github.com/sponsors/sunpark20")
+    func testSupportLinkIsHiddenUntilSponsorsApproval() {
+        XCTAssertNil(SettingsWindow.sponsorsURL)
     }
 
     func testGnomonTargetUsesTheHomepageForm() throws {

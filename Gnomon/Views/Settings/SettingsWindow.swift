@@ -34,7 +34,9 @@ struct SettingsWindow: View {
     @FocusState private var minFocused: Bool
     @FocusState private var maxFocused: Bool
 
-    static let sponsorsURL = URL(string: "https://github.com/sponsors/sunpark20")
+    /// Hidden until GitHub Sponsors approves the account. To restore the link, set
+    /// `URL(string:)` for github.com/sponsors/sunpark20 here and update ReportLinksTests.
+    static let sponsorsURL: URL? = nil
     private static let reportTarget = ReportTarget(
         appID: "gnomon",
         displayName: "Gnomon",
